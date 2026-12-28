@@ -9,6 +9,7 @@ const initial: BookFormData = {
   title: "",
   author: "",
   price: "5000",
+  isFree: false,
   genre: "General",
   narrative: "Fiction",
   language: "English",
@@ -72,6 +73,13 @@ export default function BookForm() {
             <label htmlFor="author">Author</label>
             <input id="author" value={form.author} onChange={(e) => set("author", e.target.value)} required />
           </div>
+        </div>
+
+        <div className="field">
+          <label>
+            <input type="checkbox" checked={form.isFree} onChange={(e) => set("isFree", e.target.checked)} />{" "}
+            Make available for free
+          </label>
         </div>
 
         <div className="grid-2">

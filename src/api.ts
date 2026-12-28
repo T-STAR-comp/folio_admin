@@ -40,6 +40,7 @@ export type AdminBook = {
   author: string;
   cover: string;
   price: number;
+  isFree: boolean;
   genre: string;
   narrative: string;
   description: string;
@@ -57,6 +58,7 @@ export type BookFormData = {
   title: string;
   author: string;
   price: string;
+  isFree: boolean;
   genre: string;
   narrative: string;
   language: string;
@@ -88,4 +90,11 @@ export async function createBook(form: BookFormData, cover: File | null, documen
 
 export async function deleteBook(id: string) {
   return api<{ ok: boolean }>(`/api/admin/books/${id}`, { method: "DELETE" });
+}
+
+export async function setBookFree(id: string, isFree: boolean) {
+  return api<{ book: Pick<AdminBook, "id" | "isFree"> }>(`/api/admin/books/${id}/free`, {
+    method: "PATCH",
+    body: JSON.stringify({ isFree }),
+  });
 }

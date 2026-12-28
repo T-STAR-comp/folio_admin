@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { AdminBook, deleteBook, fetchAdminBooks, formatMwk, setToken } from "../api";
+import { AdminBook, deleteBook, fetchAdminBooks, formatMwk, setBookFree, setToken } from "../api";
 
 export default function Dashboard() {
   const [books, setBooks] = useState<AdminBook[]>([]);
@@ -28,6 +28,17 @@ export default function Dashboard() {
     if (!confirm("Delete this book permanently?")) return;
     await deleteBook(id);
     load();
+  };
+
+  const toggleFree = async (book: AdminBook) => {
+    try {
+      const { book: updated } = await setBookFree(book.id, !book.isFree);
+      setBooks((current) =>
+        current.map((item) => (item.id === book.id ? { ...item, isFree: updated.isFree } : item)),
+      );
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not update book access");
+    }
   };
 
   const logout = () => {
@@ -73,7 +84,7 @@ export default function Dashboard() {
                 <th>Cover</th>
                 <th>Title</th>
                 <th>Author</th>
-                <th>Price</th>
+                <th>Access</th>
                 <th>Revenue</th>
                 <th>Status</th>
                 <th />
@@ -91,7 +102,7 @@ export default function Dashboard() {
                   </td>
                   <td>{b.title}</td>
                   <td>{b.author}</td>
-                  <td>{formatMwk(b.price)}</td>
+                  <td>{b.isFree ? "Free" : formatMwk(b.price)}</td>
                   <td>
                     <span className="revenue-cell">{formatMwk(b.revenueMwk ?? 0)}</span>
                     {(b.salesCount ?? 0) > 0 && (
@@ -104,9 +115,14 @@ export default function Dashboard() {
                     </span>
                   </td>
                   <td>
-                    <button className="btn btn-ghost" onClick={() => remove(b.id)}>
-                      Delete
-                    </button>
+                    <div style={{ display: "flex", gap: 8 }}>
+                      <button className="btn btn-ghost" onClick={() => toggleFree(b)} aria-pressed={b.isFree}>
+                        {b.isFree ? "Set paid" : "Set free"}
+                      </button>
+                      <button className="btn btn-ghost" onClick={() => remove(b.id)}>
+                        Delete
+                      </button>
+                    </div>
                   </td>
                 </tr>
               ))}
